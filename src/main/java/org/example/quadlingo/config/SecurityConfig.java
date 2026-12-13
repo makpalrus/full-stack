@@ -18,6 +18,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/register", "/error", "/css/**", "/js/**", "/images/**", "/react/**", "/favicon.ico",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/api/home", "/api/auth/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/leaderboard").authenticated()
                 .anyRequest().authenticated())
