@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${lesson.title} + ' - Kazakh Grammar'">Grammar lecture - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+    @import url('https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css');
+    *{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#253047;font-family:Poppins,sans-serif}
+    .content{max-width:1000px;margin:0 auto}.back{display:inline-flex;align-items:center;gap:5px;color:#3453a4;text-decoration:none;font-weight:600;margin:0 0 18px}
+    .back i{font-size:20px}.lecture{background:#fff;border-radius:18px;box-shadow:0 8px 28px #17255410;overflow:hidden}
+    .lecture-head{padding:30px 34px;background:linear-gradient(120deg,#0b1957,#263f95);color:#fff}
+    .meta{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;color:#d9e2ff}.level{background:#f5c85b;color:#27345f;border-radius:20px;padding:5px 11px}
+    h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:17px 0 10px}.pattern{color:#e5ebff;font-size:17px;margin:0}
+    .lecture-body{padding:30px 34px}.section-label{color:#4764b2;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+    .explanation{font-size:16px;line-height:1.85;color:#465166;margin:0 0 28px;white-space:pre-line}
+    .example{padding:22px 24px;background:#f5f7fc;border:1px solid #e7ebf4;border-left:4px solid #e6b94e;border-radius:12px;margin-bottom:24px}
+    .example-kz{font-size:clamp(21px,3vw,28px);line-height:1.45;font-weight:700;color:#0b1957}.example-en{margin-top:7px;color:#647084;font-size:16px}
+    .study-tip{background:#fff8e6;border-radius:12px;padding:16px 18px;color:#6d5720;line-height:1.65}
+    .progress-note{margin:0 0 22px;padding:13px 16px;border-radius:11px;background:#eaf7ef;color:#17613a;font-weight:600}
+    .quiz{margin-top:30px;padding-top:26px;border-top:1px solid #e8ebf2}.quiz h2{color:#0b1957;margin:0 0 7px;font-size:24px}
+    .quiz-intro{color:#667085;margin:0 0 18px}.question{border:1px solid #e7ebf4;border-radius:13px;padding:17px 18px;margin:0 0 14px}
+    .question legend{font-weight:700;color:#263047;padding:0 5px;line-height:1.5}.option{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;margin:5px 0;border-radius:9px;background:#f8f9fc;cursor:pointer}
+    .option input{margin-top:5px;accent-color:#263f95}.option span{line-height:1.5}.submit-quiz{border:0;border-radius:10px;background:#0b1957;color:#fff;padding:12px 20px;font:600 15px Poppins,sans-serif;cursor:pointer}
+    .quiz-result{padding:16px 18px;margin:0 0 18px;border-radius:12px;background:#fff4df;color:#72520d}
+    .quiz-result.passed{background:#e8f7ed;color:#17613a}.quiz-result h3{margin:0 0 5px}.feedback{margin-top:11px;padding:10px 12px;border-radius:9px;background:#f5f7fb;font-size:14px;line-height:1.6}
+    .feedback.correct{border-left:3px solid #29a36a}.feedback.incorrect{border-left:3px solid #e05b5b}
+    .feedback strong{display:block;margin-bottom:3px}.empty-quiz{padding:16px;border-radius:10px;background:#fff4df;color:#72520d}
+    .lecture-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+    .nav-link{display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border-radius:10px;background:#fff;color:#233d8f;text-decoration:none;font-weight:600;box-shadow:0 3px 12px #1725540b}
+    .nav-link.primary{background:#0b1957;color:#fff}.nav-link.disabled{visibility:hidden}
+    @media(max-width:600px){.content{padding:20px 14px!important}.lecture-head,.lecture-body{padding:23px 20px}.example{padding:18px}}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('grammar')}"></aside>
+<main class="content">
+  <a class="back" th:href="@{/grammar}"><i class="bx bx-arrow-back"></i> All grammar lectures</a>
+  <article class="lecture">
+    <header class="lecture-head">
+      <div class="meta"><span th:text="'LECTURE ' + ${lessonNumber} + ' OF ' + ${lessonCount}">LECTURE 1 OF 6</span><span class="level" th:text="${lesson.level}">A1</span></div>
+      <h1 th:text="${lesson.title}">Lecture title</h1>
+      <p class="pattern" th:text="${lesson.grammarPoint}">Grammar pattern</p>
+    </header>
+    <div class="lecture-body">
+      <section>
+        <h2 class="section-label">The rule</h2>
+        <div class="explanation" th:text="${lesson.lectureContent}">Full lecture explanation.</div>
+      </section>
+      <section>
+        <h2 class="section-label">Example</h2>
+        <div class="example">
+          <div class="example-kz" th:text="${lesson.exampleKazakh}">Қазақша мысал</div>
+          <div class="example-en" th:text="${lesson.exampleEnglish}">English translation</div>
+        </div>
+      </section>
+      <aside class="study-tip"><strong>Study tip:</strong> Read the Kazakh example aloud, then identify the grammar pattern shown in the sentence.</aside>
+
+      <section class="quiz" id="lessonQuiz">
+        <h2>Quick check</h2>
+        <p class="quiz-intro">Answer all 5 questions. Get at least 4 correct answers to complete this lecture.</p>
+        <div class="progress-note" th:if="${progress != null}">
+          <span th:if="${progress.completed}">Lecture completed.</span>
+          Best score: <span th:text="${progress.bestScore}">0</span>/5
+          · Attempts: <span th:text="${progress.attemptCount}">0</span>
+        </div>
+        <div class="quiz-result" th:if="${quizResult != null}" th:classappend="${quizResult.passed} ? ' passed' : ''">
+          <h3 th:text="${quizResult.passed} ? 'Lecture passed!' : 'Keep practising'">Quiz result</h3>
+          <span th:text="${quizResult.score} + ' correct out of ' + ${quizResult.total}">0 correct out of 5</span>
+          <span th:if="${quizResult.passed}"> — your progress has been saved.</span>
+          <span th:unless="${quizResult.passed}"> — 4 correct answers are needed to complete this lecture.</span>
+        </div>
+        <form th:if="${!#lists.isEmpty(questions)}" th:action="@{/grammar/{id}/quiz(id=${lesson.id})}" method="post">
+          <fieldset class="question" th:each="question, qStat : ${questions}">
+            <legend th:text="'Question ' + ${qStat.count} + ': ' + ${question.prompt}">Question prompt</legend>
+            <label class="option"><input type="radio" th:name="'answer_' + ${question.id}" value="1" th:checked="${selectedAnswers[question.id] == 1}"><span th:text="${question.option1}">Option 1</span></label>
+            <label class="option"><input type="radio" th:name="'answer_' + ${question.id}" value="2" th:checked="${selectedAnswers[question.id] == 2}"><span th:text="${question.option2}">Option 2</span></label>
+            <label class="option"><input type="radio" th:name="'answer_' + ${question.id}" value="3" th:checked="${selectedAnswers[question.id] == 3}"><span th:text="${question.option3}">Option 3</span></label>
+            <label class="option"><input type="radio" th:name="'answer_' + ${question.id}" value="4" th:checked="${selectedAnswers[question.id] == 4}"><span th:text="${question.option4}">Option 4</span></label>
+            <div class="feedback" th:if="${quizResult != null}" th:classappend="${selectedAnswers[question.id] == question.correctOption} ? ' correct' : ' incorrect'">
+              <strong th:text="${selectedAnswers[question.id] == question.correctOption} ? 'Correct' : 'Review this answer'">Review</strong>
+              <span>Correct answer: </span>
+              <span th:switch="${question.correctOption}">
+                <span th:case="1" th:text="${question.option1}"></span>
+                <span th:case="2" th:text="${question.option2}"></span>
+                <span th:case="3" th:text="${question.option3}"></span>
+                <span th:case="4" th:text="${question.option4}"></span>
+              </span>
+              <span th:text="' — ' + ${question.explanation}"></span>
+            </div>
+          </fieldset>
+          <button class="submit-quiz" type="submit">Submit answers</button>
+        </form>
+        <p class="empty-quiz" th:if="${#lists.isEmpty(questions)}">The quiz for this lecture is not available yet.</p>
+      </section>
+    </div>
+  </article>
+  <nav class="lecture-nav" aria-label="Lecture navigation">
+    <a class="nav-link" th:if="${previousLesson != null}" th:href="@{/grammar/{id}(id=${previousLesson.id})}">
+      <i class="bx bx-left-arrow-alt"></i>Previous lecture
+    </a>
+    <span class="nav-link disabled" th:unless="${previousLesson != null}"><i class="bx bx-left-arrow-alt"></i>Previous lecture</span>
+    <a class="nav-link primary" th:if="${nextLesson != null}" th:href="@{/grammar/{id}(id=${nextLesson.id})}">
+      Next lecture <i class="bx bx-right-arrow-alt"></i>
+    </a>
+    <a class="nav-link primary" th:unless="${nextLesson != null}" th:href="@{/grammar}">
+      Finish course <i class="bx bx-check"></i>
+    </a>
+  </nav>
+</main>
+</body>
+</html>

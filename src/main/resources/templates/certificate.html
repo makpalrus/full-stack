@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuadLingo Certificate</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    body{margin:0;background:#f4f6fb;color:#18213d;font-family:Arial,sans-serif}.content{max-width:1000px;margin:auto;padding:36px}.certificate{background:#fff;border:8px double #3159c7;border-radius:20px;padding:56px 30px;text-align:center;box-shadow:0 4px 18px #14265220}.certificate h1{font-size:42px;color:#0b1957}.student{font-size:32px;font-weight:bold;color:#3159c7}.muted{color:#606b82}.button{display:inline-block;margin:16px 8px;padding:12px 18px;border:0;border-radius:8px;background:#0b1957;color:#fff;text-decoration:none;cursor:pointer}.unfinished{margin:20px 0;padding:0;list-style:none}.unfinished li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px;margin:10px 0;background:#fff;border:1px solid #e1e6f0;border-radius:10px}.quiz-title{font-weight:bold}.lesson-title{display:block;color:#606b82;font-size:14px;margin-top:4px}.status{margin-top:28px;padding:24px;background:#edf1fa;border-radius:14px}@media(max-width:650px){.content{padding:20px}.unfinished li{align-items:flex-start;flex-direction:column}.certificate{padding:34px 20px}.certificate h1{font-size:32px}}@media print{.sidebar,.actions,.unfinished,.status{display:none!important}.content{max-width:none;padding:0}.certificate{box-shadow:none;min-height:80vh;display:flex;flex-direction:column;justify-content:center}}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('progress')}"></aside>
+<main class="content">
+  <section th:if="${eligible}" class="certificate">
+    <p class="muted">QUADLINGO CERTIFICATE</p>
+    <h1>Certificate of Completion</h1>
+    <p>This certificate is awarded to</p>
+    <p class="student" th:text="${name}">Learner Name</p>
+    <p>for completing all quizzes in the QuadLingo Kazakh learning course.</p>
+    <p class="muted" th:text="'Completed on ' + ${issuedOn}">Completed on date</p>
+  </section>
+  <section th:unless="${eligible}" class="certificate">
+    <h1>Certificate not unlocked yet</h1>
+    <p>Complete every course quiz to receive your certificate.</p>
+    <p th:text="${completedQuizzes} + ' of ' + ${totalQuizzes} + ' quizzes completed'">0 of 0 quizzes completed</p>
+  </section>
+  <section th:unless="${eligible}" class="status">
+    <h2>Quizzes left to complete</h2>
+    <p th:if="${unfinishedQuizzes.isEmpty()}">All quizzes are complete. Your certificate is ready.</p>
+    <ul class="unfinished">
+      <li th:each="quiz : ${unfinishedQuizzes}">
+        <span><span class="quiz-title" th:text="${quiz.title}">Quiz title</span><span class="lesson-title" th:text="${quiz.lessonTitle}">Lesson title</span></span>
+        <a class="button" th:href="@{/learn/quiz/take(id=${quiz.id})}">Take quiz</a>
+      </li>
+    </ul>
+  </section>
+  <div class="actions" th:if="${eligible}"><button class="button" onclick="window.print()">Print / Save as PDF</button></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: quadlingo-db
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: quad
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - quadlingo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d quad"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: quadlingo-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/quad
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      QUADLINGO_ADMIN_EMAIL: ${QUADLINGO_ADMIN_EMAIL:-admin@quadlingo.local}
+      QUADLINGO_ADMIN_PASSWORD: ${QUADLINGO_ADMIN_PASSWORD:?Set QUADLINGO_ADMIN_PASSWORD in .env}
+      QUADLINGO_DEMO_USERS_ENABLED: ${QUADLINGO_DEMO_USERS_ENABLED:-true}
+      QUADLINGO_DEMO_USERS_PASSWORD: ${QUADLINGO_DEMO_USERS_PASSWORD:?Set QUADLINGO_DEMO_USERS_PASSWORD in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  quadlingo_data:

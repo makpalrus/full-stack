@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar(activePage)" aria-label="Main navigation">
+  <div class="header">
+    <a class="brand-logo" th:href="${isAdmin} ? @{/admin/profile} : @{/learn/dashboard}">
+      <span class="brand-mark">Q</span><span class="brand-text">QuadLingo<small>Learn · Practice · Speak</small></span>
+    </a>
+  </div>
+  <span class="nav-caption">Menu</span>
+  <a th:if="${!isAdmin}" th:href="@{/learn/dashboard}" class="menu-item" th:classappend="${activePage == 'learn'} ? ' active'"><i class="bx bxs-home"></i><span>Home</span></a>
+  <a th:href="${isAdmin} ? @{/admin/profile} : @{/user/profile}" class="menu-item" th:classappend="${activePage == 'profile'} ? ' active'"><i class="bx bxs-user"></i><span>Profile</span></a>
+  <a th:href="@{/learn}" class="menu-item" th:classappend="${isAdmin} ? ' active'"><i class="bx bxs-book"></i><span th:text="${isAdmin} ? 'Lessons and Quizzes' : 'All Lessons'">Learn</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/vocabulary}" class="menu-item" th:classappend="${activePage == 'vocabulary'} ? ' active'"><i class="bx bxs-book-open"></i><span>Vocabulary</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/grammar}" class="menu-item" th:classappend="${activePage == 'grammar'} ? ' active'"><i class="bx bxs-spreadsheet"></i><span>Grammar</span></a>
+  <span th:if="${!isAdmin}" class="nav-caption">Practice</span>
+  <a th:if="${!isAdmin}" th:href="@{/sentence-practice}" class="menu-item" th:classappend="${activePage == 'sentences'} ? ' active'"><i class="bx bx-text"></i><span>Sentence Builder</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/review}" class="menu-item" th:classappend="${activePage == 'review'} ? ' active'"><i class="bx bx-repeat"></i><span>Review Words</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/conversation}" class="menu-item" th:classappend="${activePage == 'conversation'} ? ' active'"><i class="bx bx-conversation"></i><span>Speaking Practice</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/assistant}" class="menu-item" th:classappend="${activePage == 'assistant'} ? ' active'"><i class="bx bx-message-rounded-dots"></i><span>AI Tutor</span></a>
+  <span th:if="${!isAdmin}" class="nav-caption">Your Journey</span>
+  <a th:if="${!isAdmin}" th:href="@{/progress}" class="menu-item" th:classappend="${activePage == 'progress'} ? ' active'"><i class="bx bx-line-chart"></i><span>My Progress</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/leaderboard}" class="menu-item" th:classappend="${activePage == 'leaderboard'} ? ' active'"><i class="bx bxs-trophy"></i><span>Leaderboard</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/game}" class="menu-item" th:classappend="${activePage == 'game'} ? ' active'"><i class="bx bxs-game"></i><span>Mini Games</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/game/coins}" class="menu-item" th:classappend="${activePage == 'coins'} ? ' active'"><i class="bx bxs-coin-stack"></i><span>Coin Challenge</span></a>
+  <a th:if="${!isAdmin}" th:href="@{/placement}" class="menu-item" th:classappend="${activePage == 'placement'} ? ' active'"><i class="bx bx-target-lock"></i><span>Level Test</span></a>
+  <a th:if="${isAdmin}" th:href="@{/admin/profile}" class="menu-item"><i class="bx bxs-dashboard"></i><span>Admin Dashboard</span></a>
+  <div th:if="${!isAdmin}" class="sidebar-promo"><span class="promo-icon"><i class="bx bxs-hot"></i></span><strong>Keep your streak alive</strong><p>A few minutes of Kazakh practice each day makes a difference.</p></div>
+  <div class="sidebar-profile" th:if="${navigationUser != null}">
+    <span class="profile-avatar" th:text="${#strings.substring(navigationUser.name,0,1).toUpperCase()}">Q</span>
+    <span class="profile-meta"><strong th:text="${navigationUser.name}">Learner</strong><span th:text="${navigationUser.recommendedLevel != null ? 'Level ' + navigationUser.recommendedLevel : 'Kazakh learner'}">Kazakh learner</span></span>
+  </div>
+  <form th:action="@{/logout}" method="post" class="sidebar-logout"><button type="submit" class="menu-item"><i class="bx bx-log-out"></i><span>Log Out</span></button></form>
+</aside>
+</body>
+</html>

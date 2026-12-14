@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kazakh Conversation Practice - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}h1,h2{color:#0b1957}.intro{color:#596174}.panel,.turn{background:#fff;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 12px #152a4b12}.panel label{display:block;font-weight:600;margin-bottom:8px}.panel select,.panel textarea{width:100%;padding:12px;border:1px solid #cbd2df;border-radius:8px}.panel textarea{min-height:90px;resize:vertical;margin-top:10px}.panel button,.reset{margin-top:10px;padding:11px 16px;border:0;border-radius:8px;background:#0b1957;color:#fff;cursor:pointer}.error{color:#ad2626}.turn strong{display:block;color:#0b1957;margin-bottom:8px}.turn p{white-space:pre-wrap;line-height:1.55;margin:0}.turn.tutor{border-left:4px solid #3c8c62}.turn.you{border-left:4px solid #e7b348}.reset{background:#e7eaf4;color:#0b1957}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('conversation')}"></aside>
+<main class="content">
+  <h1>Kazakh Conversation Practice</h1>
+  <p class="intro">Practice everyday situations with an AI partner. Try replying in Kazakh; the tutor explains your answer in English.</p>
+  <section class="panel">
+    <form th:action="@{/conversation/reply}" method="post">
+      <label for="scenario">Choose a situation</label>
+      <select id="scenario" name="scenario">
+        <option value="shop" th:selected="${scenario == 'shop'}">At a shop</option>
+        <option value="airport" th:selected="${scenario == 'airport'}">At the airport</option>
+        <option value="cafe" th:selected="${scenario == 'cafe'}">At a cafe</option>
+        <option value="introductions" th:selected="${scenario == 'introductions'}">Meeting someone</option>
+      </select>
+      <label for="message" style="margin-top:14px">Your reply</label>
+      <textarea id="message" name="message" maxlength="500" placeholder="Write a short reply in Kazakh or English..." required></textarea>
+      <button type="submit">Send reply</button>
+    </form>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+  </section>
+  <section aria-live="polite">
+    <article class="turn" th:each="turn : ${turns}" th:classappend="${turn.speaker == 'Tutor'} ? ' tutor' : ' you'">
+      <strong th:text="${turn.speaker}">Tutor</strong><p th:text="${turn.text}"></p>
+    </article>
+  </section>
+  <form th:if="${!turns.isEmpty()}" th:action="@{/conversation/reset}" method="post"><button class="reset" type="submit">Start a new conversation</button></form>
+</main>
+</body></html>

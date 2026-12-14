@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentence Builder - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}h1,h2{color:#0b1957}.panel,.result{background:white;border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 3px 12px #152a4b12}.prompt{font-size:23px;font-weight:700}.tokens{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.token{border:1px solid #ccd3e4;background:#fff;padding:11px 15px;border-radius:9px;color:#0b1957;cursor:pointer;font-size:18px}.token:disabled{opacity:.35;cursor:default}.answer{min-height:52px;border:2px dashed #cbd2df;border-radius:10px;padding:13px;font-size:20px}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.buttons button,.buttons a{padding:11px 16px;border:0;border-radius:8px;background:#0b1957;color:#fff;text-decoration:none;cursor:pointer}.buttons .clear{background:#e7eaf4;color:#0b1957}.success{color:#1a7c47}.failure{color:#b42318}.muted{color:#5d6678}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('sentences')}"></aside>
+<main class="content">
+  <h1>Build a Kazakh Sentence</h1>
+  <p class="muted">Use the word tiles to create the Kazakh sentence that matches the English prompt.</p>
+  <p class="panel" th:if="${error}" th:text="${error}"></p>
+  <section class="panel" th:if="${exercise != null}">
+    <div class="muted"><span th:text="${exercise.level}">A1</span> · <span th:text="${exercise.topic}">Topic</span></div>
+    <p class="prompt" th:text="${exercise.englishPrompt}">I drink water.</p>
+    <div class="tokens" id="wordTiles"><button class="token" type="button" th:each="token : ${tokens}" th:text="${token}" th:attr="data-token=${token}" onclick="addToken(this)">сөз</button></div>
+    <form th:action="@{/sentence-practice/check}" method="post" id="sentenceForm">
+      <input type="hidden" name="exerciseId" th:value="${exercise.id}">
+      <input type="hidden" name="answer" id="sentenceAnswer" th:value="${answer}">
+      <div id="builtSentence" class="answer" th:text="${answer != null} ? ${answer} : 'Click words above to build your answer.'">Click words above to build your answer.</div>
+      <div class="buttons"><button type="submit">Check sentence</button><button class="clear" type="button" onclick="clearSentence()">Clear</button><a th:href="@{/sentence-practice(level=${selectedLevel})}">Next sentence</a></div>
+    </form>
+  </section>
+  <section class="result" th:if="${submitted}">
+    <h2 th:if="${correct}" class="success">Correct! Great work.</h2>
+    <h2 th:unless="${correct}" class="failure">Not quite. Check the correct sentence below.</h2>
+    <p><strong>Kazakh:</strong> <span th:text="${exercise.kazakhSentence}"></span></p>
+    <p><strong>English:</strong> <span th:text="${exercise.englishPrompt}"></span></p>
+  </section>
+</main>
+<script>
+function addToken(button){if(button.disabled)return;button.disabled=true;const box=document.getElementById('builtSentence');const current=box.dataset.built||'';const next=(current+' '+button.dataset.token).trim();box.dataset.built=next;box.textContent=next;document.getElementById('sentenceAnswer').value=next;}
+function clearSentence(){document.querySelectorAll('#wordTiles .token').forEach(button=>button.disabled=false);const box=document.getElementById('builtSentence');box.dataset.built='';box.textContent='Click words above to build your answer.';document.getElementById('sentenceAnswer').value='';}
+document.getElementById('sentenceForm')?.addEventListener('submit',event=>{if(!document.getElementById('sentenceAnswer').value.trim()){event.preventDefault();alert('Choose words to build your sentence first.');}});
+</script>
+</body></html>

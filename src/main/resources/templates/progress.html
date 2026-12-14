@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Learning Progress - QuadLingo</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}h1,h2{color:#0b1957}.cards,.panel{display:flex;gap:14px;flex-wrap:wrap}.cards{margin:22px 0}.stat,.panel{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 12px #152a4b12}.stat{flex:1;min-width:150px}.stat strong{display:block;color:#0b1957;font-size:26px;margin-top:8px}.panel{display:block;margin:18px 0}.panel form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}input,button{padding:10px;border:1px solid #cbd2df;border-radius:8px}button{background:#0b1957;color:white;border:0;cursor:pointer}.attempt{padding:14px 0;border-bottom:1px solid #e5e8ef}.answers{padding-left:18px}.right{color:#227a3b}.wrong{color:#b42318}.bar{height:10px;background:#e4e8f1;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;background:#4caf50}
+  </style>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body><aside th:replace="~{fragments/sidebar :: sidebar('progress')}"></aside><main class="content">
+  <h1>My Learning Progress</h1>
+  <section class="cards">
+    <div class="stat">Completed quizzes<strong th:text="${progress.testsTaken}">0</strong></div>
+    <div class="stat">Lessons practiced<strong th:text="${progress.lessonsCompleted}">0</strong></div>
+    <div class="stat">Answer accuracy<strong th:text="${progress.accuracyPercent} + '%'">0%</strong></div>
+    <div class="stat">Learning streak<strong th:text="${progress.streakDays} + ' days'">0 days</strong></div>
+  </section>
+  <section class="panel">
+    <h2>Daily goal</h2>
+    <p class="wrong" th:if="${param.goalError}">Choose a goal between 1 and 100 words.</p>
+    <p th:text="${progress.wordsToday} + ' / ' + ${progress.dailyGoal} + ' words'">0 / 10 words</p>
+    <div class="bar"><span th:style="'width:' + ${progress.goalPercent} + '%' "></span></div>
+    <form th:action="@{/progress/goal}" method="post">
+      <label for="dailyGoal">Daily word goal:</label>
+      <input id="dailyGoal" type="number" name="dailyGoal" min="1" max="100" th:value="${progress.dailyGoal}" required>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Recommended next step</h2>
+    <p th:text="${studyPlan.reason}">Your next learning steps are based on your level and quiz results.</p>
+    <p>Suggested level: <strong th:text="${studyPlan.level}">A1</strong></p>
+    <p th:if="${studyPlan.lessonTitle != null}">Lesson: <strong th:text="${studyPlan.lessonTitle}"></strong></p>
+    <a th:if="${studyPlan.quizId != null}" th:href="@{/learn/quiz/take(id=${studyPlan.quizId})}">Start recommended quiz</a>
+    <a th:if="${studyPlan.lessonTitle == null}" th:href="@{/learn}">Browse lessons</a>
+    <p>Words left for today's goal: <strong th:text="${studyPlan.wordsRemaining}">0</strong></p>
+    <p>Suggested words:</p>
+    <ul><li th:each="word : ${studyPlan.suggestedWords}"><strong th:text="${word.kazakh}"></strong> — <span th:text="${word.english}"></span></li></ul>
+    <p th:if="${studyPlan.suggestedWords.isEmpty()}">No words are available for this level yet.</p>
+  </section>
+  <section class="panel">
+    <h2>Course certificate</h2>
+    <p>Complete every lesson quiz to unlock your certificate.</p>
+    <a th:href="@{/certificate}">View certificate status</a>
+  </section>
+  <section class="panel">
+    <h2>Quiz history and answer review</h2>
+    <p th:if="${progress.recentAttempts.isEmpty()}">You have no completed quizzes yet.</p>
+    <div th:each="attempt : ${progress.recentAttempts}" class="attempt">
+      <strong th:text="${attempt.quizTitle}">Quiz</strong>  |  <span th:text="${attempt.lessonTitle}">Lesson</span>
+      <p><span th:text="${attempt.correctAnswers} + ' / ' + ${attempt.totalQuestions}">0 / 0</span> correct  |  <span th:text="${attempt.accuracy} + '%'">0%</span>  |  <span th:text="${attempt.completedAt}"></span></p>
+      <details><summary>Show answers</summary>
+        <ol class="answers"><li th:each="answer : ${attempt.answers}" th:classappend="${answer.correct} ? 'right' : 'wrong'">
+          <span th:text="${answer.question}"></span><br>
+          Your answer: <span th:text="${answer.selectedAnswer}"></span>
+          <span th:if="${!answer.correct}"> - Correct answer: <strong th:text="${answer.correctAnswer}"></strong></span>
+        </li></ol>
+      </details>
+    </div>
+  </section>
+</main></body></html>
+
+

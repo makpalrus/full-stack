@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kazakh Level Test - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}h1,h2{color:#0b1957}.intro,.muted{color:#5c667a}.panel,.question{background:#fff;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 12px #152a4b12}.question h2{font-size:18px;margin:0 0 12px}.option{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer}.option input{accent-color:#0b1957}.submit{padding:12px 18px;background:#0b1957;color:white;border:0;border-radius:8px;cursor:pointer}.saved-level{border-left:4px solid #4c9a6a}.saved-level strong{font-size:22px;color:#0b1957}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('placement')}"></aside>
+<main class="content">
+  <h1>Find Your Kazakh Level</h1>
+  <p class="intro">Answer 16 questions. Your result suggests a starting level from A1 to B2. You can retake this test later.</p>
+  <section class="panel saved-level" th:if="${recommendedLevel != null}">
+    <strong th:text="'Your current suggested level: ' + ${recommendedLevel}">Your current suggested level: A1</strong>
+    <p class="muted" th:text="'Latest score: ' + ${placementScore} + ' / 16'"></p>
+  </section>
+  <form th:action="@{/placement/submit}" method="post">
+    <article class="question" th:each="question : ${questions}">
+      <h2><span th:text="${question.questionOrder} + '. '"></span><span th:text="${question.prompt}"></span></h2>
+      <label class="option" th:each="optionNumber : ${#numbers.sequence(1,4)}">
+        <input type="radio" th:name="|answer_${question.id}|" th:value="${optionNumber}" required>
+        <span th:text="${question.option(optionNumber)}"></span>
+      </label>
+    </article>
+    <button class="submit" type="submit">See my level</button>
+  </form>
+</main>
+</body></html>

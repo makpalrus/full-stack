@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kazakh Vocabulary - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}h1,h2{color:#0b1957}.intro{color:#596174}.filters,.word-card{background:#fff;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #152a4b12}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.filters label{display:grid;gap:6px;color:#394254}.filters select,.filters button,.save-button{padding:10px 13px;border:1px solid #cbd2df;border-radius:8px;background:#fff}.filters button{background:#0b1957;color:white;border-color:#0b1957;cursor:pointer}.filters a{padding:10px;color:#0b1957}.word-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.kazakh{font-size:28px;font-weight:700;color:#0b1957}.english{font-size:18px;margin:6px 0 14px}.meta{font-size:13px;color:#647084}.example{border-left:3px solid #e7b348;padding-left:12px;margin-top:14px}.save-button{cursor:pointer;color:#0b1957}.save-button.saved{background:#fff4d6;border-color:#e7b348}.empty{background:white;border-radius:12px;padding:20px}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('vocabulary')}"></aside>
+<main class="content">
+  <h1>Kazakh Vocabulary</h1>
+  <p class="intro">Learn Kazakh words by level and topic. Read the Kazakh word first, then check its English meaning and example.</p>
+  <form class="filters" th:action="@{/vocabulary}" method="get">
+    <label>Search
+      <input type="search" name="q" th:value="${searchQuery}" placeholder="Kazakh or English word">
+    </label>
+    <label>Level
+      <select name="level"><option value="">All levels</option><option th:each="level : ${levels}" th:value="${level}" th:text="${level}" th:selected="${level == selectedLevel}"></option></select>
+    </label>
+    <label>Topic
+      <select name="topic"><option value="">All topics</option><option th:each="topic : ${topics}" th:value="${topic}" th:text="${topic}" th:selected="${topic == selectedTopic}"></option></select>
+    </label>
+    <input type="hidden" name="savedOnly" th:value="${savedOnly}">
+    <button type="submit">Filter words</button>
+    <a th:if="${!savedOnly}" th:href="@{/vocabulary(savedOnly=true)}">Show my saved words</a>
+    <a th:if="${savedOnly}" th:href="@{/vocabulary}">Show all words</a>
+  </form>
+  <p class="empty" th:if="${words.isEmpty()}">No words match these filters yet. Choose another topic or level.</p>
+  <article class="word-card" th:each="word : ${words}">
+    <div class="word-top">
+      <div><div class="kazakh" th:text="${word.kazakh}">қазақша</div><div class="english" th:text="${word.english}">English meaning</div></div>
+      <form th:action="@{/vocabulary/save}" method="post">
+        <input type="hidden" name="wordId" th:value="${word.id}">
+        <input type="hidden" name="returnTo" th:value="@{/vocabulary(level=${selectedLevel},topic=${selectedTopic},savedOnly=${savedOnly})}">
+        <button class="save-button" th:classappend="${savedIds.contains(word.id)} ? ' saved'" type="submit" th:text="${savedIds.contains(word.id)} ? '★ Saved' : '☆ Save word'">☆ Save word</button>
+      </form>
+    </div>
+    <div class="meta"><span th:text="${word.cefrLevel}">A1</span> · <span th:text="${word.topic}">Topic</span></div>
+    <div class="example"><strong>Example sentence</strong><br><span th:text="${word.exampleKazakh}"></span><br><span th:text="${word.exampleEnglish}"></span></div>
+    <button type="button" th:attr="data-word=${word.kazakh}" onclick="speakKazakh(this.dataset.word)">🔊 Listen</button>
+  </article>
+</main>
+<script>function speakKazakh(text){if(!('speechSynthesis'in window)){alert('Speech synthesis is not available in this browser.');return;}const speech=new SpeechSynthesisUtterance(text);speech.lang='kk-KZ';speechSynthesis.speak(speech);}</script>
+</body></html>

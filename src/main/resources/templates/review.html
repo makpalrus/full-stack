@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review Kazakh Words - QuadLingo</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}body{display:flex;min-height:100vh;margin:0;background:#f5f5f5;color:#252a38}.sidebar{width:250px;flex:none;background:#fff;padding:20px;box-shadow:2px 0 5px #0000001a;position:fixed;inset:0 auto 0 0;height:100vh;overflow-y:auto;z-index:5}.sidebar-header{display:flex;align-items:center;justify-content:center;padding:20px 0;margin-bottom:30px}.sidebar-header h2{font-size:28px;color:#0b1957}.menu-item{display:flex;align-items:center;gap:15px;padding:12px;margin-bottom:8px;border-radius:10px;text-decoration:none;color:#333;transition:background .2s,color .2s}.menu-item i{font-size:20px;color:#666}.menu-item:hover,.menu-item.active{background:#0b1957;color:#fff}.menu-item:hover i,.menu-item.active i{color:#fff}.logout{width:100%;border:0;background:transparent;text-align:left;font-size:16px;color:inherit;cursor:pointer}.content{width:calc(100% - 250px);margin-left:250px;padding:32px;max-width:1100px}h1{color:#0b1957;margin:0 0 12px}.intro{margin:0 0 24px;color:#596174}.card{background:white;border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 3px 12px #152a4b12}.word{font-size:27px;color:#0b1957;font-weight:bold;margin-bottom:14px}.translation{font-size:20px;margin:15px 0;color:#30394a}.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}button{padding:11px 16px;border:0;border-radius:8px;cursor:pointer;font-weight:600}.show,.speak{background:#e7eaf4;color:#0b1957}.again{background:#f2b94b}.known{background:#2c8a50;color:white}.message{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #152a4b12}@media(max-width:768px){.sidebar{width:80px;padding:16px 10px}.sidebar-header h2,.menu-item span{display:none}.sidebar-header{padding:20px 0}.menu-item{justify-content:center;padding:13px 8px}.content{width:calc(100% - 80px);margin-left:80px;padding:24px 16px}}@media(max-width:480px){.content{padding:20px 12px}.card{padding:18px}.actions form,.actions button{width:100%}}
+  </style>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('review')}"></aside>
+<main class="content">
+  <h1>Review Kazakh Words</h1>
+  <p class="intro">Study the Kazakh word first, then reveal its English translation. Mark whether you remembered the word.</p>
+  <p class="message" th:if="${param.error}">That card was not found. Please reload the page.</p>
+  <p class="message" th:if="${cards.isEmpty()}">No words are due right now. Come back later or practice more words in the mini game.</p>
+  <article class="card" th:each="card : ${cards}">
+    <div class="word" th:text="${card.word.kazakh}">Kazakh word</div>
+    <button class="show" type="button" onclick="this.nextElementSibling.hidden=false;this.hidden=true;">Show English translation and example</button>
+    <div class="translation" hidden>
+      <p><strong>English:</strong> <span th:text="${card.word.english}"></span></p>
+      <p><strong>Example:</strong> <span th:text="${card.word.exampleKazakh}"></span><br><span th:text="${card.word.exampleEnglish}"></span></p>
+      <button class="speak" type="button" th:attr="data-word=${card.word.kazakh}" onclick="speakWord(this.dataset.word)">Listen to Kazakh pronunciation</button>
+    </div>
+    <div class="actions">
+      <form th:action="@{/review/answer}" method="post"><input type="hidden" name="reviewId" th:value="${card.id}"><input type="hidden" name="remembered" value="false"><button class="again" type="submit">I need to review this</button></form>
+      <form th:action="@{/review/answer}" method="post"><input type="hidden" name="reviewId" th:value="${card.id}"><input type="hidden" name="remembered" value="true"><button class="known" type="submit">I knew the Kazakh word</button></form>
+    </div>
+  </article>
+</main>
+<script>function speakWord(word){if(!('speechSynthesis'in window)){alert('Speech synthesis is not available in this browser.');return;}const utterance=new SpeechSynthesisUtterance(word);utterance.lang='kk-KZ';speechSynthesis.speak(utterance);}</script>
+</body></html>
+

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Kazakh Level - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#252a38}.result{max-width:760px;background:white;border-radius:18px;padding:34px;margin:36px 0;box-shadow:0 5px 20px #152a4b14}h1{color:#0b1957}.level{font-size:52px;font-weight:700;color:#3159c7}.score{font-size:20px}.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.links a{background:#0b1957;color:white;padding:12px 16px;border-radius:8px;text-decoration:none}.links a.secondary{background:#e7eaf4;color:#0b1957}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('placement')}"></aside>
+<main class="content"><section class="result">
+  <h1>Your suggested starting level</h1>
+  <div class="level" th:text="${result.level}">A1</div>
+  <p class="score" th:text="${result.score} + ' / ' + ${result.total} + ' correct answers'"></p>
+  <p>This is a starting recommendation. You can change your level by taking the test again.</p>
+  <div class="links"><a th:href="@{/vocabulary(level=${result.level})}">Study words at this level</a><a class="secondary" th:href="@{/placement}">Retake the test</a></div>
+</section></main>
+</body></html>

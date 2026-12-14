@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coin Challenge - QuadLingo</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+    @import url('https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css');
+    *{box-sizing:border-box} body{margin:0;background:#f4f6fb;color:#172554;font-family:Poppins,sans-serif}
+    .content{max-width:1000px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    h1{margin:0;font-size:clamp(26px,4vw,38px)} .muted{color:#64748b;margin:8px 0 20px}
+    .hearts,.game-card{background:#fff;border-radius:18px;box-shadow:0 8px 28px #17255412;padding:20px}
+    .hearts{font-weight:600}.heart{color:#f05268;font-size:21px}.heart.empty{color:#d8dee9}
+    .game-card{max-width:760px;margin:auto;text-align:center}.hud{display:flex;justify-content:space-between;gap:10px;margin:0 auto 12px;max-width:640px;font-weight:600}
+    canvas{display:block;width:min(100%,640px);height:auto;margin:auto;border-radius:14px;background:#eaf5ff;border:2px solid #dbeafe;touch-action:none}
+    .help{color:#64748b;font-size:14px;margin:12px 0}.controls{display:flex;justify-content:center;gap:10px;margin-top:8px}
+    button,.button{border:0;border-radius:10px;padding:11px 18px;background:#0b1957;color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+    button:hover,.button:hover{background:#1b347e}.controls button{min-width:54px;font-size:20px;touch-action:none}
+    .notice{max-width:760px;margin:0 auto 16px;padding:13px 16px;border-radius:12px;background:#e7f8ee;color:#166534}
+    .error{background:#fff0f0;color:#b42318}.finish{padding:24px}.finish h2{margin-top:0}.hidden{display:none!important}
+    @media(max-width:768px){.content{padding:20px 14px!important}.game-card{padding:14px}.hud{font-size:14px}}
+  </style>
+</head>
+<body>
+<aside th:replace="~{fragments/sidebar :: sidebar('coins')}"></aside>
+<main class="content">
+  <div class="top">
+    <div><h1>Coin Challenge</h1><p class="muted">Collect 12 coins before time runs out to restore your missing hearts.</p></div>
+    <div class="hearts">Lives:
+      <span class="heart" th:classappend="${gameState.lives >= 1} ? '' : ' empty'">♥</span>
+      <span class="heart" th:classappend="${gameState.lives >= 2} ? '' : ' empty'">♥</span>
+      <span class="heart" th:classappend="${gameState.lives >= 3} ? '' : ' empty'">♥</span>
+      <span th:text="${gameState.lives} + '/3'"></span>
+      <small style="display:block;color:#64748b;font-weight:400" th:text="'Refills left today: ' + ${coinRewardsRemaining} + '/3'"></small>
+    </div>
+  </div>
+
+  <div class="notice" th:if="${coinRewardMessage}" th:text="${coinRewardMessage}"></div>
+  <div class="notice error" th:if="${coinRewardError}" th:text="${coinRewardError}"></div>
+  <div class="notice" th:if="${!canEarnCoinReward}">
+    <span th:if="${gameState.lives >= 3}">Your hearts are full. Come back after you lose a heart to earn a refill.</span>
+    <span th:if="${gameState.lives < 3}">You have used all 3 heart refills for today. Come back tomorrow.</span>
+  </div>
+
+  <section class="game-card">
+    <div class="hud"><span>Coins: <b id="coinCount">0</b> / 12</span><span>Time: <b id="timer">60</b>s</span></div>
+    <canvas id="board" width="640" height="360" aria-label="Move the player to collect coins"></canvas>
+    <p class="help">Move with the arrow keys or WASD. On a phone, use the buttons below.</p>
+    <div class="controls" aria-label="Touch controls">
+      <button type="button" data-dir="left" aria-label="Move left">←</button>
+      <button type="button" data-dir="up" aria-label="Move up">↑</button>
+      <button type="button" data-dir="down" aria-label="Move down">↓</button>
+      <button type="button" data-dir="right" aria-label="Move right">→</button>
+    </div>
+    <div id="finish" class="finish hidden">
+      <h2 id="finishTitle"></h2><p id="finishText"></p>
+      <form th:if="${canEarnCoinReward}" id="rewardForm" th:action="@{/game/coins/reward}" method="post" class="hidden">
+        <input type="hidden" name="coinsCollected" id="coinsCollected" value="0">
+        <button type="submit">Claim heart refill</button>
+      </form>
+      <a class="button" th:href="@{/game/coins}">Play again</a>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const coinLabel = document.getElementById('coinCount');
+  const timerLabel = document.getElementById('timer');
+  const finishPanel = document.getElementById('finish');
+  const rewardForm = document.getElementById('rewardForm');
+  const target = 12;
+  const player = { x: 32, y: 32, size: 25, speed: 3.2 };
+  const keys = new Set();
+  let coins = 0, seconds = 60, running = true;
+  let coin = spawnCoin();
+  function spawnCoin() { return { x: 22 + Math.random() * (canvas.width - 44), y: 22 + Math.random() * (canvas.height - 44), r: 11 }; }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#dbeafe';
+    for (let x = 0; x < canvas.width; x += 32) for (let y = 0; y < canvas.height; y += 32) ctx.fillRect(x, y, 1, 1);
+    ctx.beginPath(); ctx.arc(coin.x, coin.y, coin.r, 0, Math.PI * 2); ctx.fillStyle = '#f5b82e'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#d18a08'; ctx.stroke();
+    ctx.fillStyle = '#0b1957'; ctx.beginPath(); ctx.roundRect(player.x, player.y, player.size, player.size, 8); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Poppins, sans-serif'; ctx.fillText('Q', player.x + 7, player.y + 18);
+  }
+  function finish(won) {
+    if (!running) return; running = false; finishPanel.classList.remove('hidden');
+    document.getElementById('finishTitle').textContent = won ? 'Challenge complete!' : 'Time is up!';
+    document.getElementById('finishText').textContent = won ? 'You collected all 12 coins. Claim your missing hearts.' : `You collected ${coins} of ${target} coins. Try again to finish the challenge.`;
+    if (won && rewardForm) { document.getElementById('coinsCollected').value = String(coins); rewardForm.classList.remove('hidden'); }
+  }
+  function tick() {
+    if (!running) return;
+    if (keys.has('ArrowLeft') || keys.has('a')) player.x -= player.speed;
+    if (keys.has('ArrowRight') || keys.has('d')) player.x += player.speed;
+    if (keys.has('ArrowUp') || keys.has('w')) player.y -= player.speed;
+    if (keys.has('ArrowDown') || keys.has('s')) player.y += player.speed;
+    player.x = Math.max(0, Math.min(canvas.width - player.size, player.x));
+    player.y = Math.max(0, Math.min(canvas.height - player.size, player.y));
+    if (Math.hypot(player.x + player.size / 2 - coin.x, player.y + player.size / 2 - coin.y) < coin.r + player.size / 2) {
+      coins++; coinLabel.textContent = String(coins); coin = spawnCoin(); if (coins >= target) finish(true);
+    }
+    draw(); requestAnimationFrame(tick);
+  }
+  window.addEventListener('keydown', e => { if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) e.preventDefault(); keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
+  window.addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+  document.querySelectorAll('[data-dir]').forEach(button => {
+    const dir = button.dataset.dir, key = ({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'})[dir];
+    button.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(key); button.setPointerCapture(e.pointerId); });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(name => button.addEventListener(name, () => keys.delete(key)));
+  });
+  const timer = setInterval(() => { if (!running) { clearInterval(timer); return; } seconds--; timerLabel.textContent = String(seconds); if (seconds <= 0) { clearInterval(timer); finish(false); } }, 1000);
+  draw(); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
