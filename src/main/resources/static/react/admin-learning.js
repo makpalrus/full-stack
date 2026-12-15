@@ -15,18 +15,18 @@
     function saveQuiz(e){e.preventDefault();const url=quizForm.id?'/api/admin/learning/quizzes/'+quizForm.id:'/api/admin/learning/lessons/'+quizForm.lessonId+'/quizzes';const method=quizForm.id?'PUT':'POST';request(url,method,quizForm).then(r=>{if(r&&r.lessons)setQuizForm(null);});}
     function updateQuestion(index,field,value){setQuizForm(current=>({...current,questions:current.questions.map((q,i)=>i===index?{...q,[field]:value}:q)}));}
     const lessons=data.lessons||[];
-    const quizCards=(lesson.quizzes||[]).map(quiz=>h('div',{className:'admin-quiz-row',key:quiz.id},
+    function quizCards(lesson){return (lesson.quizzes||[]).map(quiz=>h('div',{className:'admin-quiz-row',key:quiz.id},
       h('span',null,h('strong',null,quiz.title),h('small',null,quiz.questionCount+' questions')),
       h('div',{className:'extra-actions'},
         h('button',{className:'button-light',onClick:()=>openQuiz(quiz.id)},'Edit quiz'),
-        h('button',{className:'button-danger',onClick:()=>{if(confirm('Delete this quiz and its questions?'))request('/api/admin/learning/quizzes/'+quiz.id,'DELETE');}},'Delete'))));
+        h('button',{className:'button-danger',onClick:()=>{if(confirm('Delete this quiz and its questions?'))request('/api/admin/learning/quizzes/'+quiz.id,'DELETE');}},'Delete'))));}
     const lessonCards=lessons.map(lesson=>h('article',{className:'learning-panel admin-course-card',key:lesson.id},
       h('div',{className:'admin-course-head'},
         h('div',null,h('span',{className:'level-tag'},'Lesson '+lesson.id),h('h2',null,lesson.title),h('p',{className:'course-description'},lesson.description)),
         h('div',{className:'extra-actions'},
           h('button',{className:'button-light',onClick:()=>editLesson(lesson)},'Edit'),
           h('button',{className:'button-danger',onClick:()=>{if(confirm('Delete this lesson and its quizzes?'))request('/api/admin/learning/lessons/'+lesson.id,'DELETE');}},'Delete'))),
-      h('div',{className:'admin-quiz-list'},...quizCards),
+      h('div',{className:'admin-quiz-list'},...quizCards(lesson)),
       h('button',{className:'text-link admin-add-quiz',onClick:()=>startQuiz(lesson.id)},'+ Add quiz')));
     const lessonEditor=lessonForm&&h('form',{className:'learning-panel admin-editor',onSubmit:saveLesson},
       h('h2',null,lessonForm.id?'Edit lesson':'New lesson'),
