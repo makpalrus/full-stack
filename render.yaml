@@ -1,0 +1,38 @@
+databases:
+  - name: quadlingo-db
+    databaseName: quad
+    user: quadlingo
+    postgresMajorVersion: "16"
+    region: frankfurt
+    plan: free
+
+services:
+  - type: web
+    name: quadlingo
+    runtime: docker
+    region: frankfurt
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quadlingo-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: quadlingo-db
+          property: user
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: quadlingo-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: quadlingo-db
+          property: password
+      - key: QUADLINGO_ADMIN_EMAIL
+        value: admin@quadlingo.local
+      - key: QUADLINGO_ADMIN_PASSWORD
+        generateValue: true
+      - key: QUADLINGO_DEMO_USERS_ENABLED
+        value: "false"

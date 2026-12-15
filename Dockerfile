@@ -9,5 +9,7 @@ RUN mvn -B package
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/QuadLingo-0.0.1-SNAPSHOT.jar app.jar
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["./docker-entrypoint.sh"]
