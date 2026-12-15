@@ -141,18 +141,7 @@ java -version
 .\mvnw.cmd test
 ```
 
-## 10. Team contributions
-
-The available repository history identifies `Makpal` as a commit author, but it does not establish each team member's exact feature contribution. Fill the table with the real project roster and evidence from work records; do not infer or invent names.
-
-| Team member | Work completed | Evidence (files, commits, or section) |
-|---|---|---|
-| Makpal Ruskulbek | ______________________________ | ______________________________ |
-| Team member 2 | ______________________________ | ______________________________ |
-| Team member 3 | ______________________________ | ______________________________ |
-| Team member 4 | ______________________________ | ______________________________ |
-
-## 11. Known limitations and next steps
+## 10. Known limitations and next steps
 
 - React 18 runtime scripts are loaded from `unpkg`, so the browser needs internet access.
 - AI features send learner prompts to the OpenAI Responses API when used.
