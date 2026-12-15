@@ -116,4 +116,4 @@ src/test/        Automated tests
 docs/            Project reports
 ~~~
 
-https://quadlingo.onrender.com/
+Link for project: https://quadlingo.onrender.com/
